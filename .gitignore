@@ -1,0 +1,22 @@
+# Material das aulas (não versionar)
+Aula13/
+aula13/
+aula14/
+aula15/
+aula16/
+
+# Segredos (a chave do webhook e a da OpenAI ficam no .env da raiz do curso)
+.env
+.env.*
+*.key
+
+# n8n local (banco, chave de criptografia, execuções)
+.n8n/
+
+# Sistema / Python
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.venv/
+~$*

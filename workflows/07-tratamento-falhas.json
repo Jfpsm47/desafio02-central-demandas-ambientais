@@ -1,0 +1,125 @@
+{
+  "name": "D02 - 7 Tratamento de falhas",
+  "nodes": [
+    {
+      "id": "48a572fb-5c6c-576e-a7f4-96dfe2e14220",
+      "name": "Falha em workflow",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "8ab7da99-9b0a-52f3-ad0c-59bb9e51b30b",
+      "name": "Descrever falha",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6843c6ca-2b1c-51f9-a135-2221867ab510",
+              "name": "workflow",
+              "value": "={{ $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "0deac266-c457-5f19-9e82-847f9f345ee2",
+              "name": "no",
+              "value": "={{ $json.execution.lastNodeExecuted }}",
+              "type": "string"
+            },
+            {
+              "id": "bbc9ebbc-2349-5f4c-9ab3-2244fb9717f3",
+              "name": "erro",
+              "value": "={{ $json.execution.error.message }}",
+              "type": "string"
+            },
+            {
+              "id": "0aaec107-e22b-575b-9018-50485a60148a",
+              "name": "execucao",
+              "value": "={{ $json.execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "819fe4bb-34d2-5533-9f9f-d4f88cc327d2",
+              "name": "url",
+              "value": "={{ $json.execution.url }}",
+              "type": "string"
+            },
+            {
+              "id": "1022c8b5-c6b1-5c0d-95c0-bc0a729cbae1",
+              "name": "ocorrido_em",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "09094672-a4c6-567e-9d59-ee01f777a834",
+      "name": "Registrar falha",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "d02_falhas"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Falha em workflow": {
+      "main": [
+        [
+          {
+            "node": "Descrever falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descrever falha": {
+      "main": [
+        [
+          {
+            "node": "Registrar falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Cuiaba",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

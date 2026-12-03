@@ -1,0 +1,27 @@
+# n8n 2.42.5 do Desafio 02. Subir com: docker compose up -d
+# Editor: http://localhost:5678
+#
+# Caminhos de arquivo que os workflows usam (dentro do container):
+#   /home/node/.n8n-files/desafio02/documentos  -> ./exemplos/documentos (somente leitura)
+#   /home/node/.n8n-files/desafio02/relatorios  -> ./relatorios
+# Os dois integrantes usam este mesmo arquivo, então os caminhos batem nos workflows exportados.
+services:
+  n8n:
+    image: n8nio/n8n:2.42.5
+    container_name: n8n-desafio02
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=America/Cuiaba
+      - TZ=America/Cuiaba
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./exemplos/documentos:/home/node/.n8n-files/desafio02/documentos:ro
+      - ./relatorios:/home/node/.n8n-files/desafio02/relatorios
+      - ./workflows:/home/node/workflows
+
+volumes:
+  n8n_data:

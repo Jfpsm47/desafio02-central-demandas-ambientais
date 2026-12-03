@@ -19,7 +19,7 @@ O workflow 1 é o maior e o que mais pesa, por isso A fica com ele e com o 7. B 
 ## Fase 0: em dupla, antes de dividir (1 a 2 h)
 
 1. **Ambiente (cada um na sua máquina)**
-   - Node.js **24**. Esta máquina está com o v20, então: `nvm install 24 && nvm use 24`, depois `npm install -g n8n@2.42.5` e `n8n start`. Outra opção é o Docker `n8nio/n8n:2.42.5` com `GENERIC_TIMEZONE=America/Cuiaba` e um volume para `.n8n-files`.
+   - **Decidido: Docker.** Na raiz do repositório, `docker compose up -d` sobe o `n8nio/n8n:2.42.5` em http://localhost:5678, com fuso America/Cuiaba. Os documentos (`exemplos/documentos`) aparecem em `/home/node/.n8n-files/desafio02/documentos` e os relatórios são gravados em `./relatorios`. Os dois integrantes usam o mesmo `docker-compose.yml`, então os caminhos absolutos nos workflows coincidem.
    - Conta de proprietário (owner) e credencial **`OpenAI (curso)`** (nome idêntico nas duas máquinas).
    - Pastas: `~/.n8n-files/desafio02/documentos/` (copiar `exemplos/documentos/*.md`) e `~/.n8n-files/desafio02/relatorios/` (precisa existir antes da gravação).
    - Python: `pip install httpx python-dotenv`.

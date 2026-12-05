@@ -120,7 +120,7 @@ Prioridade URGENTE leva sempre o prazo "contato da equipe de plantão em até 2 
   - `prioridade == URGENTE` → escalona (`REGRA_URGENTE`)
   - `categoria == AUTO_DE_INFRACAO` → escalona (`REGRA_AUTO_INFRACAO`)
   - nos demais casos, `exige_humano` do modelo (`MODELO_<motivo>`)
-- [ ] If escalonado → Execute Sub-workflow → WF2 (usar um NoOp como stub até B entregar).
+- [x] If escalonado → Execute Sub-workflow → WF2, **depois** da revisão e logo antes do *Insert*, para que nenhuma chamada ao modelo ocorra depois de algo gravado (ver LEIA-ME Q4). Por enquanto o WF2 é substituído por um NoOp provisório.
 
 **A3. Resposta e revisão (Etapa 3)**
 - [ ] 2ª chamada: a resposta é redigida a partir de **fatos fixos** (nome, protocolo, categoria, setor, prazo, escalonado). Regras do prompt: citar o protocolo exato, não inventar setor ou prazo, mencionar o 193 em incêndio, indicar o órgão competente quando FORA_DE_COMPETENCIA (Detran/Sefaz, prefeitura), declarar que é mensagem automática redigida com apoio de IA, e **nunca** dizer aprovado, deferido ou cancelado.

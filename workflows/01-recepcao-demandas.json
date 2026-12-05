@@ -316,7 +316,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1540,
+        2200,
         300
       ],
       "parameters": {
@@ -350,8 +350,8 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        1760,
-        200
+        2420,
+        160
       ],
       "parameters": {},
       "notes": "Provisório: será trocado pelo Execute Sub-workflow do D02 - 2 Escalonamento humano."
@@ -362,7 +362,7 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
       "position": [
-        1980,
+        1540,
         300
       ],
       "parameters": {
@@ -422,7 +422,7 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
       "position": [
-        2200,
+        1760,
         300
       ],
       "parameters": {
@@ -482,11 +482,24 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2420,
+        1980,
         300
       ],
       "parameters": {
         "jsCode": "// Lê a saída do nó OpenAI com Simplify Output desligado (formato da Responses API):\n// procura a mensagem do modelo e converte o texto JSON do esquema em objeto.\nfunction lerSaida(r) {\n  const itens = Array.isArray(r.output) ? r.output : [];\n  for (const it of itens) {\n    if (it.type !== 'message' || !Array.isArray(it.content)) continue;\n    for (const c of it.content) {\n      if (c.text === undefined) continue;\n      return typeof c.text === 'string' ? JSON.parse(c.text) : c.text;\n    }\n  }\n  throw new Error('Resposta do modelo sem texto: ' + JSON.stringify(r).slice(0, 300));\n}\nfunction tokens(r) {\n  const u = r.usage || {};\n  const e = Number(u.input_tokens ?? u.prompt_tokens ?? 0);\n  const s = Number(u.output_tokens ?? u.completion_tokens ?? 0);\n  return { entrada: e, saida: s, total: Number(u.total_tokens ?? e + s) };\n}\n\nconst base = $('Protocolo e regras').first().json;\nconst rRed = $('Redigir resposta').first().json;\nconst rRev = $input.first().json;\nconst red = lerSaida(rRed);\nconst rev = lerSaida(rRev);\nconst texto = String(red.resposta || '').trim();\n\n// Conferências que NÃO dependem do modelo.\nconst problemas = [];\nif (!texto.includes(base.protocolo)) problemas.push('protocolo ausente ou alterado');\nif (/aprovad|deferid|cancelad/i.test(texto)) problemas.push('termo de decisão (aprovado/deferido/cancelado)');\nif (base.incendio && !/\\b193\\b/.test(texto)) problemas.push('falta a orientação de ligar 193');\nif (base.prazo_chave && !texto.includes(base.prazo_chave)) problemas.push('prazo ausente ou diferente');\nif (!/intelig[eê]ncia artificial/i.test(texto)) problemas.push('não declara o apoio de IA');\nif (base.categoria === 'FORA_DE_COMPETENCIA' && base.orgao_competente && !texto.toLowerCase().includes(base.orgao_competente.toLowerCase().split(/[ ,(]/)[0]))\n  problemas.push('não indica o órgão competente');\nif (!rev.aprovada) problemas.unshift('revisor: ' + (rev.problemas || 'reprovada'));\n\nconst aprovada = problemas.length === 0;\n\n// Mensagem padrão, montada pelo workflow, quando a resposta gerada é retida.\nconst saud = base.nome && !/^an[oô]nimo/i.test(base.nome) ? `Prezado(a) ${base.nome},` : 'Prezado(a) cidadão(ã),';\nlet padrao = `${saud}\\n\\nA Central de Atendimento da SEMA-MT registrou sua demanda sob o protocolo ${base.protocolo}. `;\nif (base.categoria === 'FORA_DE_COMPETENCIA') {\n  padrao += `O assunto informado não é de competência da SEMA-MT` + (base.orgao_competente ? `; procure ${base.orgao_competente}.` : '.');\n} else if (base.escalonado) {\n  padrao += `A demanda foi encaminhada à equipe da ${base.setor}, que fará contato: ${base.prazo}.`;\n} else {\n  padrao += `A demanda foi encaminhada à ${base.setor}, com ${base.prazo}.`;\n}\nif (base.incendio) padrao += ' Em caso de incêndio em andamento, ligue imediatamente para o Corpo de Bombeiros, no 193.';\npadrao += ' Guarde o número do protocolo para acompanhar o andamento.\\n\\nEsta é uma mensagem automática; o texto completo será revisado pela equipe.\\n\\nCentral de Atendimento da SEMA-MT';\n\nconst tc = base.tokens_classificacao, tr = tokens(rRed), tv = tokens(rRev);\nconst agora = $now.toISO();\n\nreturn [{ json: {\n  protocolo: base.protocolo,\n  id_externo: base.id_externo,\n  canal: base.canal,\n  nome: base.nome,\n  email: base.email,\n  telefone: base.telefone,\n  assunto: base.assunto,\n  municipio: base.municipio,\n  processo: base.processo,\n  categoria: base.categoria,\n  prioridade: base.prioridade,\n  setor: base.setor,\n  prazo: base.prazo,\n  resumo: base.resumo,\n  confianca: base.confianca,\n  situacao: base.situacao,\n  resposta: aprovada ? texto : padrao,\n  resposta_gerada: texto,\n  revisao_aprovada: aprovada,\n  revisao_problemas: problemas.join('; '),\n  escalonado: base.escalonado,\n  motivo_escalonamento: base.motivo_escalonamento,\n  regra_escalonamento: base.regra_escalonamento,\n  tokens_entrada: tc.entrada + tr.entrada + tv.entrada,\n  tokens_saida: tc.saida + tr.saida + tv.saida,\n  tokens_total: tc.total + tr.total + tv.total,\n  recebido_em: base.recebido_em || null,\n  registrado_em: agora,\n} }];"
+      }
+    },
+    {
+      "id": "ef1ed04a-b774-51c2-aab5-ddf9ef33e9b4",
+      "name": "Preparar registro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Recupera a linha montada antes do escalonamento (o sub-workflow devolve outro objeto).\nreturn [{ json: $('Conferir e montar registro').first().json }];"
       }
     },
     {
@@ -495,7 +508,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        2640,
+        2860,
         300
       ],
       "parameters": {
@@ -521,7 +534,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2860,
+        3080,
         300
       ],
       "parameters": {
@@ -618,35 +631,6 @@
       "main": [
         [
           {
-            "node": "Escalonar?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Escalonar?": {
-      "main": [
-        [
-          {
-            "node": "Encaminhar à equipe (WF2)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Redigir resposta",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Encaminhar à equipe (WF2)": {
-      "main": [
-        [
-          {
             "node": "Redigir resposta",
             "type": "main",
             "index": 0
@@ -677,6 +661,46 @@
       ]
     },
     "Conferir e montar registro": {
+      "main": [
+        [
+          {
+            "node": "Escalonar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalonar?": {
+      "main": [
+        [
+          {
+            "node": "Encaminhar à equipe (WF2)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar registro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encaminhar à equipe (WF2)": {
+      "main": [
+        [
+          {
+            "node": "Preparar registro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar registro": {
       "main": [
         [
           {

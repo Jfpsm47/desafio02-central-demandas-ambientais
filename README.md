@@ -4,6 +4,7 @@ Sistema de 7 workflows no n8n 2.42.5 que recebe, classifica, responde, escalona 
 
 - Enunciado: `Desafio-02-Central-de-Demandas-Ambientais.docx`
 - Plano de execução e divisão da dupla: [`PLANO.md`](PLANO.md)
+- Guia passo a passo do Integrante B: [`GUIA-INTEGRANTE-B.md`](GUIA-INTEGRANTE-B.md)
 - Dados de entrada, gabarito e scripts do curso: `exemplos/`
 
 ## Estrutura

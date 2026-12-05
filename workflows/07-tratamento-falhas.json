@@ -117,9 +117,10 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "timezone": "America/Cuiaba",
     "saveManualExecutions": true,
+    "timezone": "America/Cuiaba",
+    "executionOrder": "v1",
     "callerPolicy": "workflowsFromSameOwner"
-  }
+  },
+  "pinData": {}
 }

@@ -120,7 +120,7 @@ Prioridade URGENTE leva sempre o prazo "contato da equipe de plantão em até 2 
   - `prioridade == URGENTE` → escalona (`REGRA_URGENTE`)
   - `categoria == AUTO_DE_INFRACAO` → escalona (`REGRA_AUTO_INFRACAO`)
   - nos demais casos, `exige_humano` do modelo (`MODELO_<motivo>`)
-- [x] If escalonado → Execute Sub-workflow → WF2, **depois** da revisão e logo antes do *Insert*, para que nenhuma chamada ao modelo ocorra depois de algo gravado (ver LEIA-ME Q4). Por enquanto o WF2 é substituído por um NoOp provisório.
+- [x] If escalonado → Execute Sub-workflow → WF2, **depois** da revisão e logo antes do *Insert*, para que nenhuma chamada ao modelo ocorra depois de algo gravado (ver LEIA-ME Q4). O WF1 sai de A com um NoOp provisório nesse ponto. **A troca pelo WF2 real é feita por B** (ver B1b).
 
 **A3. Resposta e revisão (Etapa 3)**
 - [ ] 2ª chamada: a resposta é redigida a partir de **fatos fixos** (nome, protocolo, categoria, setor, prazo, escalonado). Regras do prompt: citar o protocolo exato, não inventar setor ou prazo, mencionar o 193 em incêndio, indicar o órgão competente quando FORA_DE_COMPETENCIA (Detran/Sefaz, prefeitura), declarar que é mensagem automática redigida com apoio de IA, e **nunca** dizer aprovado, deferido ou cancelado.
@@ -148,7 +148,41 @@ Prioridade URGENTE leva sempre o prazo "contato da equipe de plantão em até 2 
 - [ ] *When Executed by Another Workflow* com as 7 entradas do contrato.
 - [ ] Code: gera o protocolo se vier vazio, define o prazo pela prioridade e `situacao = AGUARDANDO ATENDIMENTO`.
 - [ ] Data table *Insert* em `d02_escalonamentos`, nó Gmail **desativado** (opcional) e Edit Fields de retorno `{protocolo, prazo, situacao}`.
-- [ ] Publicar e exportar o JSON para A importar.
+- [ ] Configurações: Timezone America/Cuiaba, Error workflow `D02 - 7 Tratamento de falhas`. Publicar.
+
+**B1b. Ligar o WF2 no WF1 (B faz sozinho, sem esperar A)**
+
+O WF1 e o WF7 de A já estão prontos e testados em `workflows/` (24/24 com o gabarito). Quem liga o WF2 no WF1 é B, para evitar o vai e vem.
+
+1. **Pré-requisitos na instância:**
+   - as credenciais `OpenAI (curso)` e `Chave Central (Header Auth)`, com o cabeçalho `X-Chave-Central` e o valor de `DESAFIO02_CHAVE_WEBHOOK`;
+   - as 3 Data tables com as colunas do contrato.
+2. **Importar** (*Workflows → Import from File*), nesta ordem:
+   - `workflows/07-tratamento-falhas.json`, depois **Publish**;
+   - o WF2, depois **Publish**;
+   - `workflows/01-recepcao-demandas.json`.
+3. **Conferir o WF1** depois de importar:
+   - Se algum nó mostrar a credencial com aviso, escolher de novo pelo nome: os 3 nós OpenAI e o Webhook.
+   - Em *Settings*, escolher de novo o **Error workflow** = `D02 - 7`, porque o id que veio no arquivo é o da máquina de A.
+4. **Trocar o nó provisório.** No WF1, apagar o NoOp **"Encaminhar à equipe (WF2)"**, que fica entre "Escalonar?" e "Preparar registro". No lugar dele, criar um **Execute Workflow** com o mesmo nome:
+   - *Source*: Database. *Workflow*: `D02 - 2 Escalonamento humano`. *Wait For Sub-Workflow Completion*: ligado.
+   - Campos:
+
+   | campo | valor |
+   |---|---|
+   | protocolo | `{{ $('Protocolo e regras').first().json.protocolo }}` |
+   | origem | `RECEPCAO` |
+   | prioridade | `{{ $('Protocolo e regras').first().json.prioridade }}` |
+   | motivo | `{{ $('Protocolo e regras').first().json.motivo_escalonamento }}` |
+   | resumo | `{{ $('Protocolo e regras').first().json.resumo }}` |
+   | contato | `{{ $('Protocolo e regras').first().json.contato }}` |
+   | sessao | *(vazio)* |
+
+   - Ligar a saída **true** do "Escalonar?" a esse nó, e a saída dele ao **"Preparar registro"**. O "Preparar registro" recupera a linha da demanda, então o retorno do WF2 não interfere no registro.
+5. **Publicar e testar:** publicar o WF1 e rodar `python exemplos/enviar_demandas.py --somente PORTAL-2026-1003 EMAIL-2026-0457`. A primeira deve gerar uma linha em `d02_escalonamentos` com `AGUARDANDO ATENDIMENTO` e `origem = RECEPCAO`. A segunda não deve gerar nenhuma.
+6. **Exportar e commitar:** exportar o WF1 atualizado (*Download*) por cima de `workflows/01-recepcao-demandas.json` e o WF2 como `workflows/02-escalonamento-humano.json`. Commitar os dois.
+
+**Atenção:** não mexer nos prompts nem nos nós Code do WF1 sem avisar A. A calibração e as respostas Q1, Q2 e Q4 do LEIA-ME dependem deles.
 
 **B2. WF3 Consulta de protocolo**
 - [ ] Trigger com a entrada `protocolo` (trim + maiúsculas). *Get* em `d02_demandas` e *Get* em `d02_escalonamentos` (Always Output Data).

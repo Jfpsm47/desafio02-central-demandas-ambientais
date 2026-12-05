@@ -4,6 +4,7 @@
     {
       "id": "12d6c145-15cd-5b2e-8400-34185c8c5a44",
       "name": "Receber demanda",
+      "webhookId": "0b60a071-4c18-592c-a101-177813b2f50d",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
@@ -17,10 +18,9 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "webhookId": "0b60a071-4c18-592c-a101-177813b2f50d",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "__CRED_CHAVE__",
+          "id": "7DiTc5VolyLgKr74",
           "name": "Chave Central (Header Auth)"
         }
       }
@@ -161,6 +161,7 @@
       "name": "Buscar id_externo",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
+      "alwaysOutputData": true,
       "position": [
         660,
         200
@@ -183,8 +184,7 @@
           ]
         },
         "limit": 1
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "de499cf6-12c9-5970-8741-ea9bd8b3d239",
@@ -242,6 +242,9 @@
       "name": "Classificar demanda",
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
       "position": [
         1100,
         300
@@ -289,13 +292,10 @@
       },
       "credentials": {
         "openAiApi": {
-          "id": "__CRED_OPENAI__",
+          "id": "iudVeyAmnDIXmehj",
           "name": "OpenAI (curso)"
         }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000
+      }
     },
     {
       "id": "dee99351-7f68-55a3-81aa-645246f1194c",
@@ -347,20 +347,23 @@
     {
       "id": "154b5f16-afe4-550e-bf44-bddae6b3eea7",
       "name": "Encaminhar à equipe (WF2)",
+      "notes": "Provisório: será trocado pelo Execute Sub-workflow do D02 - 2 Escalonamento humano.",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
         2420,
         160
       ],
-      "parameters": {},
-      "notes": "Provisório: será trocado pelo Execute Sub-workflow do D02 - 2 Escalonamento humano."
+      "parameters": {}
     },
     {
       "id": "9afb189c-5fe2-554b-87f9-e09189a24aaf",
       "name": "Redigir resposta",
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
       "position": [
         1540,
         300
@@ -408,19 +411,19 @@
       },
       "credentials": {
         "openAiApi": {
-          "id": "__CRED_OPENAI__",
+          "id": "iudVeyAmnDIXmehj",
           "name": "OpenAI (curso)"
         }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000
+      }
     },
     {
       "id": "25b5a619-886f-5930-b1cb-0a585e89bcce",
       "name": "Revisar resposta",
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
       "position": [
         1760,
         300
@@ -468,13 +471,10 @@
       },
       "credentials": {
         "openAiApi": {
-          "id": "__CRED_OPENAI__",
+          "id": "iudVeyAmnDIXmehj",
           "name": "OpenAI (curso)"
         }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000
+      }
     },
     {
       "id": "f3612219-d048-5df9-bd5b-d34a78a82d9e",
@@ -724,10 +724,11 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "timezone": "America/Cuiaba",
     "saveManualExecutions": true,
-    "callerPolicy": "workflowsFromSameOwner",
-    "errorWorkflow": "__WF7__"
-  }
+    "errorWorkflow": "jHRZQ2xpiJIxdu0H",
+    "timezone": "America/Cuiaba",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
 }
